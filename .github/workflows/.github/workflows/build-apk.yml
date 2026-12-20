@@ -55,6 +55,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
+          ./gradlew wrapper --gradle-version 8.7 --distribution-type all || true
           ./gradlew assembleDebug
 
       - name: Upload APK Artifact
