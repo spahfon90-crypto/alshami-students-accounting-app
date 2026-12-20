@@ -1,0 +1,51 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Prepare www folder
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          mkdir -p www/assets
+          cp assets/icon.png www/assets/icon.png
+
+      - name: Install Capacitor & Android
+        run: |
+          npm install
+          npx cap init "متابعة الطلاب والحساب" "com.alshami.studentsaccounting" --web-dir=www || true
+          npx cap add android || true
+          npx cap copy android
+          npx cap sync android
+
+      - name: Generate Android App Icons from assets/icon.png
+        run: |
+          mkdir -p resources
+          cp assets/icon.png resources/icon.png
+          npx @capacitor/assets generate --android --iconBackgroundColor '#254e36' --iconBackgroundColorDark '#254e36' || true
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: alshami-students-accounting-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
