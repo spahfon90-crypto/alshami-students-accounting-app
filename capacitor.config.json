@@ -1,0 +1,8 @@
+{
+  "appId": "com.alshami.studentsaccounting",
+  "appName": "متابعة الطلاب والحساب",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="icon" type="image/png" href="./assets/icon.png">
+<link rel="apple-touch-icon" href="./assets/icon.png">
+<title>متابعة الطلاب والحساب</title>
+<style>
+  :root {
+    --green-dark: #254e36;
+    --green-main: #2e6b47;
+    --green-soft: #eaf4ee;
+    --brown-dark: #523b2a;
+    --brown-main: #7a583f;
+    --brown-soft: #f5ede4;
+    --bg: #faf6f0;
+    --card: #ffffff;
+    --text: #2c241d;
+    --muted: #6e6257;
+    --border: #e4dad0;
+    --red: #b8322a;
+    --red-soft: #fdf0ef;
+    --amber: #9a6700;
+    --amber-soft: #fff8e6;
+    --shadow: 0 2px 8px rgba(82, 59, 42, 0.08);
+    --radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .app-header {
+    background: linear-gradient(135deg, var(--green-dark), var(--green-main));
+    color: #fff;
+    padding: 16px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 10px rgba(37, 78, 54, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .app-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .app-header .sub {
+    font-size: 11px;
+    opacity: 0.88;
+    margin-top: 2px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .icon-btn {
+    background: rgba(255,255,255,0.16);
+    border: none;
+    color: #fff;
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 12px;
+  }
+
+  .screen {
+    display: none;
+    animation: fadeIn 0.18s ease;
+  }
+  .screen.active {
+    display: block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Summary Cards Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 12px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.highlight-green {
+    background: var(--green-soft);
+    border-color: #c6e0d0;
+  }
+  .kpi-card.highlight-brown {
+    background: var(--brown-soft);
+    border-color: #e0cfc0;
+  }
+  .kpi-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .kpi-value {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .kpi-unit {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-right: 3px;
+  }
+  .val-green { color: var(--green-main); }
+  .val-red { color: var(--red); }
+  .val-brown { color: var(--brown-dark); }
+
+  /* Quick Actions */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .qa-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 11px 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .qa-btn.green { background: var(--green-main); color: #fff; }
+  .qa-btn.brown { background: var(--brown-main); color: #fff; }
+  .qa-btn.light { background: var(--card); color: var(--brown-dark); border: 1px solid var(--border); }
+
+  /* Section Titles */
+  .section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 10px 0 10px;
+  }
+  .section-bar h2 {
+    font-size: 15px;
+    color: var(--brown-dark);
+    font-weight: 700;
+  }
+  .add-btn {
+    background: var(--green-main);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Cards List */
+  .item-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .item-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .badge-active { background: var(--green-soft); color: var(--green-dark); }
+  .badge-stopped { background: var(--brown-soft); color: var(--brown-dark); }
+  .badge-partial { background: var(--amber-soft); color: var(--amber); }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #fcfaf7;
+    border: 1px solid #efe7de;
+    border-radius: 10px;
+    padding: 8px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+  }
+  .meta-cell .m-lbl { color: var(--muted); font-size: 10.5px; }
+  .meta-cell .m-val { font-weight: 700; margin-top: 2px; font-size: 12.5px; }
+
+  .item-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+  .mini-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--brown-dark);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mini-btn.pay {
+    background: var(--green-soft);
+    border-color: #c2dccb;
+    color: var(--green-dark);
+  }
+  .mini-btn.del {
+    color: var(--red);
+    border-color: #f0cfcd;
+    background: var(--red-soft);
+  }
+
+  /* Filter Chips */
+  .chips {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--brown-dark);
+    color: #fff;
+    border-color: var(--brown-dark);
+  }
+
+  /* Ledger Table */
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th {
+    background: var(--brown-soft);
+    color: var(--brown-dark);
+    padding: 10px 7px;
+    text-align: right;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 7px;
+    border-bottom: 1px solid #f2ebe3;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  .num { font-weight: 700; white-space: nowrap; }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 2px 8px;
+    box-shadow: 0 -2px 10px rgba(82, 59, 42, 0.08);
+    z-index: 60;
+  }
+  .nav-item {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 0;
+    border-radius: 10px;
+  }
+  .nav-item .ico {
+    font-size: 18px;
+    line-height: 1;
+  }
+  .nav-item.active {
+    color: var(--green-main);
+    background: var(--green-soft);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(44, 36, 29, 0.48);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--card);
+    width: 100%;
+    max-width: 520px;
+    border-radius: 20px 20px 0 0;
+    padding: 18px 16px 24px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.18);
+  }
+  .modal h3 {
+    font-size: 16px;
+    color: var(--brown-dark);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .close-x {
+    background: var(--brown-soft);
+    border: none;
+    color: var(--brown-dark);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .form-group {
+    margin-bottom: 11px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brown-dark);
+    margin-bottom: 4px;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    background: #fcfaf7;
+    color: var(--text);
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .submit-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: var(--green-main);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--brown-dark);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 24px;
+    font-size: 12.5px;
+    font-weight: 600;
+    z-index: 200;
+    display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <img src="./assets/icon.png" alt="أيقونة التطبيق" style="width:40px; height:40px; border-radius:11px; object-fit:cover; box-shadow:0 2px 6px rgba(0,0,0,0.25); background:#fff;">
+    <div>
+      <h1>متابعة الطلاب والحساب</h1>
+      <div class="sub" id="todayDateLbl">مرجع بيانات 2026-12-19</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="openModal('backupModal')">نسخ احتياطي</button>
+  </div>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<main class="container">
+  <!-- 1. الملخص -->
+  <section id="scr-summary" class="screen active">
+    <div class="kpi-grid">
+      <div class="kpi-card highlight-green">
+        <div class="kpi-label">الباقي معي (الصندوق)</div>
+        <div class="kpi-value val-green"><span id="kpi-cash">700</span><span class="kpi-unit">ريال</span></div>
+      </div>
+      <div class="kpi-card highlight-brown">
+        <div class="kpi-label">الباقي لي عند الطلاب</div>
+        <div class="kpi-value val-red"><span id="kpi-due">2,800</span><span class="kpi-unit">ريال</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">إجمالي الوارد</div>
+        <div class="kpi-value val-green"><span id="kpi-income">700</span><span class="kpi-unit">ريال</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">إجمالي المنصرف</div>
+        <div class="kpi-value val-red"><span id="kpi-expense">0</span><span class="kpi-unit">ريال</span></div>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <button class="qa-btn green" onclick="openIncomeModal()"><span>➕</span>تسجيل وارد</button>
+      <button class="qa-btn brown" onclick="openExpenseModal()"><span>➖</span>تسجيل منصرف</button>
+      <button class="qa-btn light" onclick="openStudentModal()"><span>👤</span>طالب جديد</button>
+    </div>
+
+    <div class="section-bar">
+      <h2>طلاب لديهم مستحقات قائمة</h2>
+      <button class="mini-btn" onclick="switchTab('students')">عرض الكل</button>
+    </div>
+    <div id="summary-due-list"></div>
+  </section>
+
+  <!-- 2. الطلاب والمستحقات -->
+  <section id="scr-students" class="screen">
+    <div class="section-bar">
+      <h2>الطلاب والمستحقات</h2>
+      <button class="add-btn" onclick="openStudentModal()">+ إضافة طالب</button>
+    </div>
+    <div class="chips">
+      <button class="chip active" onclick="filterStudents('all', this)">الكل</button>
+      <button class="chip" onclick="filterStudents('مستمر', this)">مستمر</button>
+      <button class="chip" onclick="filterStudents('متوقف', this)">متوقف</button>
+    </div>
+    <div id="students-list"></div>
+  </section>
+
+  <!-- 3. الوارد -->
+  <section id="scr-income" class="screen">
+    <div class="section-bar">
+      <h2>الوارد — ما استلمته</h2>
+      <button class="add-btn" onclick="openIncomeModal()">+ إضافة وارد</button>
+    </div>
+    <div id="income-list"></div>
+  </section>
+
+  <!-- 4. المنصرف -->
+  <section id="scr-expense" class="screen">
+    <div class="section-bar">
+      <h2>المنصرف — ما صرفته</h2>
+      <button class="add-btn" style="background:var(--brown-main);" onclick="openExpenseModal()">+ إضافة منصرف</button>
+    </div>
+    <div id="expense-list"></div>
+  </section>
+
+  <!-- 5. كشف الحساب -->
+  <section id="scr-ledger" class="screen">
+    <div class="section-bar">
+      <h2>كشف الحساب — وارد ومنصرف</h2>
+      <button class="mini-btn" onclick="exportCSV()">تصدير CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>البيان</th>
+            <th>وارد</th>
+            <th>منصرف</th>
+            <th>الرصيد</th>
+          </tr>
+        </thead>
+        <tbody id="ledger-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-tab="summary" onclick="switchTab('summary')">
+    <span class="ico">🏠</span><span>الملخص</span>
+  </button>
+  <button class="nav-item" data-tab="students" onclick="switchTab('students')">
+    <span class="ico">👥</span><span>الطلاب</span>
+  </button>
+  <button class="nav-item" data-tab="income" onclick="switchTab('income')">
+    <span class="ico">📥</span><span>الوارد</span>
+  </button>
+  <button class="nav-item" data-tab="expense" onclick="switchTab('expense')">
+    <span class="ico">📤</span><span>المنصرف</span>
+  </button>
+  <button class="nav-item" data-tab="ledger" onclick="switchTab('ledger')">
+    <span class="ico">📋</span><span>الكشف</span>
+  </button>
+</nav>
+
+<!-- Student Modal -->
+<div class="modal-backdrop" id="studentModal">
+  <div class="modal">
+    <h3><span id="studentModalTitle">إضافة طالب</span><button class="close-x" onclick="closeModal('studentModal')">×</button></h3>
+    <form onsubmit="saveStudent(event)">
+      <input type="hidden" id="st-id">
+      <div class="form-group">
+        <label>اسم الطالب</label>
+        <input type="text" id="st-name" required placeholder="مثال: محمد عادل">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>الحالة</label>
+          <select id="st-status">
+            <option value="مستمر">مستمر</option>
+            <option value="متوقف">متوقف</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>تاريخ البداية</label>
+          <input type="date" id="st-start" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>المبلغ الشهري (ريال)</label>
+          <input type="number" id="st-fee" required min="0" step="1">
+        </div>
+        <div class="form-group">
+          <label>الدورات المستحقة</label>
+          <input type="number" id="st-cycles" required min="0" step="1" value="1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>يوم الاستلام القادم (اختياري)</label>
+        <input type="date" id="st-next">
+      </div>
+      <button type="submit" class="submit-btn">حفظ الطالب</button>
+    </form>
+  </div>
+</div>
+
+<!-- Income Modal -->
+<div class="modal-backdrop" id="incomeModal">
+  <div class="modal">
+    <h3><span id="incomeModalTitle">تسجيل وارد جديد</span><button class="close-x" onclick="closeModal('incomeModal')">×</button></h3>
+    <form onsubmit="saveIncome(event)">
+      <input type="hidden" id="in-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="in-date" required>
+        </div>
+        <div class="form-group">
+          <label>الطالب / البيان</label>
+          <select id="in-student"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>بيان مخصص (إذا اخترت غير طالب)</label>
+        <input type="text" id="in-custom" placeholder="اختياري">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>الدورة</label>
+          <input type="text" id="in-cycle" placeholder="مثال: الدورة الأولى">
+        </div>
+        <div class="form-group">
+          <label>المبلغ المستلم (ريال)</label>
+          <input type="number" id="in-amount" required min="1" step="1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ملاحظة</label>
+        <input type="text" id="in-note" placeholder="استلام كامل / جزئي...">
+      </div>
+      <button type="submit" class="submit-btn">حفظ الوارد</button>
+    </form>
+  </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="modal-backdrop" id="expenseModal">
+  <div class="modal">
+    <h3><span id="expenseModalTitle">تسجيل منصرف جديد</span><button class="close-x" onclick="closeModal('expenseModal')">×</button></h3>
+    <form onsubmit="saveExpense(event)">
+      <input type="hidden" id="ex-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="ex-date" required>
+        </div>
+        <div class="form-group">
+          <label>المبلغ (ريال)</label>
+          <input type="number" id="ex-amount" required min="1" step="1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>البيان</label>
+        <input type="text" id="ex-title" required placeholder="مثال: طباعة أوراق عمل">
+      </div>
+      <div class="form-group">
+        <label>التصنيف</label>
+        <select id="ex-cat">
+          <option value="أدوات تعليمية">أدوات تعليمية</option>
+          <option value="طباعة وقرطاسية">طباعة وقرطاسية</option>
+          <option value="مواصلات">مواصلات</option>
+          <option value="مصروفات شخصية">مصروفات شخصية</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>ملاحظة</label>
+        <input type="text" id="ex-note" placeholder="اختياري">
+      </div>
+      <button type="submit" class="submit-btn" style="background:var(--brown-main);">حفظ المنصرف</button>
+    </form>
+  </div>
+</div>
+
+<!-- Backup Modal -->
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal">
+    <h3><span>النسخ الاحتياطي والاستعادة</span><button class="close-x" onclick="closeModal('backupModal')">×</button></h3>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button class="submit-btn" onclick="exportBackup()">📥 تحميل نسخة احتياطية (JSON)</button>
+      <label class="submit-btn" style="background:var(--brown-main); text-align:center; cursor:pointer;">
+        📤 استعادة نسخة احتياطية
+        <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+      </label>
+      <button class="submit-btn" style="background:var(--red-soft); color:var(--red); border:1px solid #f0cfcd;" onclick="resetDefaultData()">🔄 إعادة ضبط البيانات الأصلية</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'alshami_students_accounting_v1';
+
+const DEFAULT_DATA = {
+  students: [
+    { id: 's1', name: 'محمد عادل', status: 'مستمر', start: '2026-08-30', fee: 300, cycles: 3, nextDue: '2026-12-30' },
+    { id: 's2', name: 'أوس', status: 'مستمر', start: '2026-09-12', fee: 400, cycles: 3, nextDue: '2027-01-12' },
+    { id: 's3', name: 'جبران', status: 'مستمر', start: '2026-10-15', fee: 400, cycles: 2, nextDue: '2027-01-15' },
+    { id: 's4', name: 'خالد', status: 'متوقف', start: '2026-08-30', fee: 300, cycles: 1, nextDue: '' },
+    { id: 's5', name: 'عبده المجيد', status: 'متوقف', start: '2026-08-30', fee: 300, cycles: 1, nextDue: '' }
+  ],
+  incomes: [
+    { id: 'i1', date: '2026-11-15', studentId: 's3', label: 'جبران', cycle: 'الدورة الأولى', amount: 400, note: 'استلام كامل' },
+    { id: 'i2', date: '2026-12-15', studentId: 's3', label: 'جبران', cycle: 'الدورة الثانية', amount: 300, note: 'استلام جزئي — بقي 100' }
+  ],
+  expenses: []
+};
+
+let db = loadData();
+let studentFilter = 'all';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  renderAll();
+}
+
+function fmt(n) {
+  return Number(n || 0).toLocaleString('en-US');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2200);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('scr-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function getStudentReceived(st) {
+  return db.incomes
+    .filter(x => x.studentId === st.id || x.label === st.name)
+    .reduce((sum, x) => sum + Number(x.amount || 0), 0);
+}
+
+function renderAll() {
+  const totalIncome = db.incomes.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const totalExpense = db.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const cash = totalIncome - totalExpense;
+
+  let totalDueLeft = 0;
+  const studentRows = db.students.map(st => {
+    const totalDue = Number(st.fee || 0) * Number(st.cycles || 0);
+    const received = getStudentReceived(st);
+    const left = Math.max(0, totalDue - received);
+    totalDueLeft += left;
+    return { ...st, totalDue, received, left };
+  });
+
+  // Update KPIs
+  document.getElementById('kpi-cash').textContent = fmt(cash);
+  document.getElementById('kpi-due').textContent = fmt(totalDueLeft);
+  document.getElementById('kpi-income').textContent = fmt(totalIncome);
+  document.getElementById('kpi-expense').textContent = fmt(totalExpense);
+
+  // Summary due list
+  const dueList = studentRows.filter(s => s.left > 0);
+  document.getElementById('summary-due-list').innerHTML = dueList.length
+    ? dueList.map(s => `
+      <div class="item-card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div class="item-title" style="font-size:14.5px;">${s.name}</div>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">
+            ${s.status} ${s.nextDue ? '• القادم: ' + s.nextDue : ''}
+          </div>
+        </div>
+        <div style="text-align:left;">
+          <div class="num val-red" style="font-size:16px;">${fmt(s.left)} ريال</div>
+          <button class="mini-btn pay" style="margin-top:4px;" onclick="quickPay('${s.id}')">استلام</button>
+        </div>
+      </div>
+    `).join('')
+    : '<div class="empty-state">لا توجد مستحقات قائمة على الطلاب</div>';
+
+  // Students List
+  const filtered = studentFilter === 'all' ? studentRows : studentRows.filter(s => s.status === studentFilter);
+  document.getElementById('students-list').innerHTML = filtered.length
+    ? filtered.map(s => `
+      <div class="item-card">
+        <div class="item-top">
+          <div class="item-title">${s.name}</div>
+          <span class="badge ${s.status === 'مستمر' ? 'badge-active' : 'badge-stopped'}">${s.status}</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-cell"><div class="m-lbl">المستحق</div><div class="m-val val-brown">${fmt(s.totalDue)}</div></div>
+          <div class="meta-cell"><div class="m-lbl">المستلم</div><div class="m-val val-green">${fmt(s.received)}</div></div>
+          <div class="meta-cell"><div class="m-lbl">الباقي لي</div><div class="m-val ${s.left > 0 ? 'val-red' : 'val-green'}">${fmt(s.left)}</div></div>
+          <div class="meta-cell"><div class="m-lbl">الشهري</div><div class="m-val">${fmt(s.fee)}</div></div>
+          <div class="meta-cell"><div class="m-lbl">الدورات</div><div class="m-val">${s.cycles}</div></div>
+          <div class="meta-cell"><div class="m-lbl">القادم</div><div class="m-val">${s.nextDue || '—'}</div></div>
+        </div>
+        <div class="item-footer">
+          <span>البداية: ${s.start}</span>
+          <div class="mini-btns">
+            <button class="mini-btn pay" onclick="quickPay('${s.id}')">استلام</button>
+            <button class="mini-btn" onclick="editStudent('${s.id}')">تعديل</button>
+            <button class="mini-btn del" onclick="deleteStudent('${s.id}')">حذف</button>
+          </div>
+        </div>
+      </div>
+    `).join('')
+    : '<div class="empty-state">لا يوجد طلاب في هذا التصنيف</div>';
+
+  // Income List
+  const incSorted = [...db.incomes].sort((a,b) => b.date.localeCompare(a.date));
+  document.getElementById('income-list').innerHTML = incSorted.length
+    ? incSorted.map(x => `
+      <div class="item-card">
+        <div class="item-top">
+          <div>
+            <div class="item-title" style="font-size:14.5px;">${x.label} ${x.cycle ? '— ' + x.cycle : ''}</div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${x.date} ${x.note ? '• ' + x.note : ''}</div>
+          </div>
+          <div class="num val-green" style="font-size:17px;">${fmt(x.amount)}</div>
+        </div>
+        <div class="item-footer">
+          <span>وارد</span>
+          <div class="mini-btns">
+            <button class="mini-btn" onclick="editIncome('${x.id}')">تعديل</button>
+            <button class="mini-btn del" onclick="deleteIncome('${x.id}')">حذف</button>
+          </div>
+        </div>
+      </div>
+    `).join('')
+    : '<div class="empty-state">لا توجد مبالغ واردة مسجلة بعد</div>';
+
+  // Expense List
+  const exSorted = [...db.expenses].sort((a,b) => b.date.localeCompare(a.date));
+  document.getElementById('expense-list').innerHTML = exSorted.length
+    ? exSorted.map(x => `
+      <div class="item-card">
+        <div class="item-top">
+          <div>
+            <div class="item-title" style="font-size:14.5px;">${x.title}</div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${x.date} • ${x.category} ${x.note ? '• ' + x.note : ''}</div>
+          </div>
+          <div class="num val-red" style="font-size:17px;">${fmt(x.amount)}</div>
+        </div>
+        <div class="item-footer">
+          <span>منصرف</span>
+          <div class="mini-btns">
+            <button class="mini-btn" onclick="editExpense('${x.id}')">تعديل</button>
+            <button class="mini-btn del" onclick="deleteExpense('${x.id}')">حذف</button>
+          </div>
+        </div>
+      </div>
+    `).join('')
+    : '<div class="empty-state">لا توجد مصروفات مسجلة بعد</div>';
+
+  // Unified Ledger
+  const events = [
+    ...db.incomes.map(x => ({
+      date: x.date,
+      desc: `استلام من ${x.label}${x.cycle ? ' — ' + x.cycle : ''}`,
+      inAmt: Number(x.amount || 0),
+      outAmt: 0
+    })),
+    ...db.expenses.map(x => ({
+      date: x.date,
+      desc: x.title + (x.category ? ` (${x.category})` : ''),
+      inAmt: 0,
+      outAmt: Number(x.amount || 0)
+    }))
+  ].sort((a,b) => a.date.localeCompare(b.date));
+
+  let running = 0;
+  document.getElementById('ledger-body').innerHTML = events.length
+    ? events.map(ev => {
+        running += ev.inAmt - ev.outAmt;
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${ev.date}</td>
+            <td>${ev.desc}</td>
+            <td class="num val-green">${ev.inAmt ? fmt(ev.inAmt) : '—'}</td>
+            <td class="num val-red">${ev.outAmt ? fmt(ev.outAmt) : '—'}</td>
+            <td class="num ${running >= 0 ? 'val-green' : 'val-red'}">${fmt(running)}</td>
+          </tr>
+        `;
+      }).join('') + `
+      <tr style="background:var(--brown-soft); font-weight:700;">
+        <td colspan="2">المجموع / الرصيد</td>
+        <td class="num val-green">${fmt(totalIncome)}</td>
+        <td class="num val-red">${fmt(totalExpense)}</td>
+        <td class="num ${cash >= 0 ? 'val-green' : 'val-red'}">${fmt(cash)}</td>
+      </tr>`
+    : '<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--muted);">لا توجد حركات مسجلة</td></tr>';
+}
+
+function filterStudents(status, el) {
+  studentFilter = status;
+  el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderAll();
+}
+
+function openStudentModal() {
+  document.getElementById('studentModalTitle').textContent = 'إضافة طالب';
+  document.getElementById('st-id').value = '';
+  document.getElementById('st-name').value = '';
+  document.getElementById('st-status').value = 'مستمر';
+  document.getElementById('st-start').value = new Date().toISOString().slice(0,10);
+  document.getElementById('st-fee').value = '300';
+  document.getElementById('st-cycles').value = '1';
+  document.getElementById('st-next').value = '';
+  openModal('studentModal');
+}
+
+function editStudent(id) {
+  const st = db.students.find(s => s.id === id);
+  if (!st) return;
+  document.getElementById('studentModalTitle').textContent = 'تعديل بيانات الطالب';
+  document.getElementById('st-id').value = st.id;
+  document.getElementById('st-name').value = st.name;
+  document.getElementById('st-status').value = st.status;
+  document.getElementById('st-start').value = st.start;
+  document.getElementById('st-fee').value = st.fee;
+  document.getElementById('st-cycles').value = st.cycles;
+  document.getElementById('st-next').value = st.nextDue || '';
+  openModal('studentModal');
+}
+
+function saveStudent(e) {
+  e.preventDefault();
+  const id = document.getElementById('st-id').value || ('s' + Date.now());
+  const obj = {
+    id,
+    name: document.getElementById('st-name').value.trim(),
+    status: document.getElementById('st-status').value,
+    start: document.getElementById('st-start').value,
+    fee: Number(document.getElementById('st-fee').value),
+    cycles: Number(document.getElementById('st-cycles').value),
+    nextDue: document.getElementById('st-next').value
+  };
+  const idx = db.students.findIndex(s => s.id === id);
+  if (idx >= 0) db.students[idx] = obj;
+  else db.students.push(obj);
+  saveData();
+  closeModal('studentModal');
+  showToast('تم حفظ بيانات الطالب');
+}
+
+function deleteStudent(id) {
+  if (!confirm('هل تريد حذف هذا الطالب؟')) return;
+  db.students = db.students.filter(s => s.id !== id);
+  saveData();
+  showToast('تم حذف الطالب');
+}
+
+function populateStudentSelect(selectedId = '') {
+  const sel = document.getElementById('in-student');
+  sel.innerHTML = db.students.map(s => `<option value="${s.id}" ${s.id === selectedId ? 'selected' : ''}>${s.name}</option>`).join('')
+    + '<option value="other">غير ذلك (بيان مخصص)</option>';
+}
+
+function openIncomeModal(studentId = '') {
+  document.getElementById('incomeModalTitle').textContent = 'تسجيل وارد جديد';
+  document.getElementById('in-id').value = '';
+  document.getElementById('in-date').value = new Date().toISOString().slice(0,10);
+  populateStudentSelect(studentId);
+  document.getElementById('in-custom').value = '';
+  document.getElementById('in-cycle').value = '';
+  document.getElementById('in-amount').value = '';
+  document.getElementById('in-note').value = '';
+  openModal('incomeModal');
+}
+
+function editIncome(id) {
+  const item = db.incomes.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('incomeModalTitle').textContent = 'تعديل الوارد';
+  document.getElementById('in-id').value = item.id;
+  document.getElementById('in-date').value = item.date;
+  const matchedStudent = db.students.find(s => s.id === item.studentId || s.name === item.label);
+  if (matchedStudent) {
+    populateStudentSelect(matchedStudent.id);
+    document.getElementById('in-custom').value = '';
+  } else {
+    populateStudentSelect('other');
+    document.getElementById('in-custom').value = item.label || '';
+  }
+  document.getElementById('in-cycle').value = item.cycle || '';
+  document.getElementById('in-amount').value = item.amount;
+  document.getElementById('in-note').value = item.note || '';
+  openModal('incomeModal');
+}
+
+function quickPay(studentId) {
+  openIncomeModal(studentId);
+}
+
+function saveIncome(e) {
+  e.preventDefault();
+  const id = document.getElementById('in-id').value;
+  const stId = document.getElementById('in-student').value;
+  const st = db.students.find(s => s.id === stId);
+  const label = st ? st.name : (document.getElementById('in-custom').value.trim() || 'وارد عام');
+  const record = {
+    id: id || ('i' + Date.now()),
+    date: document.getElementById('in-date').value,
+    studentId: st ? st.id : '',
+    label,
+    cycle: document.getElementById('in-cycle').value.trim(),
+    amount: Number(document.getElementById('in-amount').value),
+    note: document.getElementById('in-note').value.trim()
+  };
+  if (id) {
+    const idx = db.incomes.findIndex(x => x.id === id);
+    if (idx >= 0) db.incomes[idx] = record;
+    else db.incomes.push(record);
+    showToast('تم تعديل الوارد');
+  } else {
+    db.incomes.push(record);
+    showToast('تم تسجيل الوارد');
+  }
+  saveData();
+  closeModal('incomeModal');
+}
+
+function deleteIncome(id) {
+  if (!confirm('هل تريد حذف هذا الوارد؟')) return;
+  db.incomes = db.incomes.filter(x => x.id !== id);
+  saveData();
+  showToast('تم حذف الوارد');
+}
+
+function openExpenseModal() {
+  document.getElementById('expenseModalTitle').textContent = 'تسجيل منصرف جديد';
+  document.getElementById('ex-id').value = '';
+  document.getElementById('ex-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('ex-amount').value = '';
+  document.getElementById('ex-title').value = '';
+  document.getElementById('ex-cat').value = 'أدوات تعليمية';
+  document.getElementById('ex-note').value = '';
+  openModal('expenseModal');
+}
+
+function editExpense(id) {
+  const item = db.expenses.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('expenseModalTitle').textContent = 'تعديل المنصرف';
+  document.getElementById('ex-id').value = item.id;
+  document.getElementById('ex-date').value = item.date;
+  document.getElementById('ex-amount').value = item.amount;
+  document.getElementById('ex-title').value = item.title;
+  document.getElementById('ex-cat').value = item.category || 'أخرى';
+  document.getElementById('ex-note').value = item.note || '';
+  openModal('expenseModal');
+}
+
+function saveExpense(e) {
+  e.preventDefault();
+  const id = document.getElementById('ex-id').value;
+  const record = {
+    id: id || ('e' + Date.now()),
+    date: document.getElementById('ex-date').value,
+    amount: Number(document.getElementById('ex-amount').value),
+    title: document.getElementById('ex-title').value.trim(),
+    category: document.getElementById('ex-cat').value,
+    note: document.getElementById('ex-note').value.trim()
+  };
+  if (id) {
+    const idx = db.expenses.findIndex(x => x.id === id);
+    if (idx >= 0) db.expenses[idx] = record;
+    else db.expenses.push(record);
+    showToast('تم تعديل المنصرف');
+  } else {
+    db.expenses.push(record);
+    showToast('تم تسجيل المنصرف');
+  }
+  saveData();
+  closeModal('expenseModal');
+}
+
+function deleteExpense(id) {
+  if (!confirm('هل تريد حذف هذا المنصرف؟')) return;
+  db.expenses = db.expenses.filter(x => x.id !== id);
+  saveData();
+  showToast('تم حذف المنصرف');
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'نسخة-متابعة-الطلاب-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  showToast('تم تحميل النسخة الاحتياطية');
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (parsed.students && parsed.incomes && parsed.expenses) {
+        db = parsed;
+        saveData();
+        closeModal('backupModal');
+        showToast('تمت استعادة البيانات بنجاح');
+      } else {
+        showToast('ملف غير صالح');
+      }
+    } catch {
+      showToast('تعذر قراءة الملف');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetDefaultData() {
+  if (!confirm('هل أنت متأكد من إعادة ضبط البيانات للوضع الأصلي؟')) return;
+  db = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveData();
+  closeModal('backupModal');
+  showToast('تمت إعادة الضبط');
+}
+
+function exportCSV() {
+  const rows = [['التاريخ', 'البيان', 'وارد', 'منصرف', 'الرصيد']];
+  const events = [
+    ...db.incomes.map(x => ({ date: x.date, desc: `استلام من ${x.label} ${x.cycle || ''}`, inAmt: Number(x.amount||0), outAmt: 0 })),
+    ...db.expenses.map(x => ({ date: x.date, desc: x.title, inAmt: 0, outAmt: Number(x.amount||0) }))
+  ].sort((a,b) => a.date.localeCompare(b.date));
+  let bal = 0;
+  events.forEach(ev => {
+    bal += ev.inAmt - ev.outAmt;
+    rows.push([ev.date, ev.desc, ev.inAmt, ev.outAmt, bal]);
+  });
+  const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'كشف-الحساب-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  showToast('تم تصدير كشف الحساب CSV');
+}
+
+// Initial render
+document.getElementById('todayDateLbl').textContent = 'تاريخ اليوم: ' + new Date().toISOString().slice(0,10);
+renderAll();
+</script>
+</body>
+</html>
