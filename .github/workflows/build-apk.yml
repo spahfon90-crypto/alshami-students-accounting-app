@@ -1,0 +1,67 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare web assets
+        run: |
+          mkdir -p www resources
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          elif [ -f "تطبيق-متابعة-الطلاب-والحساب.html" ]; then
+            cp "تطبيق-متابعة-الطلاب-والحساب.html" www/index.html
+          else
+            echo "لم يتم العثور على ملف HTML الرئيسي"
+            exit 1
+          fi
+          if [ -f "icon.png" ]; then
+            cp icon.png resources/icon.png
+          fi
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Generate Android app icons
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#254e36' --iconBackgroundColorDark '#254e36'
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: alshami-students-accounting-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
