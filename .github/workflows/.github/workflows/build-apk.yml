@@ -17,15 +17,22 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Setup Python & Pillow (for fallback icon if missing)
+        run: |
+          python3 -c "import PIL" 2>/dev/null || pip install --break-system-packages pillow
+
       - name: Prepare www folder and icon
         run: |
-          mkdir -p www resources
-          if [ -f "icon.png" ]; then
-            cp icon.png www/icon.png
-            cp icon.png resources/icon.png
-          elif [ -f "assets/icon.png" ]; then
-            cp assets/icon.png www/icon.png
+          mkdir -p www/assets resources
+          if [ -f "assets/icon.png" ]; then
+            cp assets/icon.png www/assets/icon.png
             cp assets/icon.png resources/icon.png
+          elif [ -f "icon.png" ]; then
+            cp icon.png www/assets/icon.png
+            cp icon.png resources/icon.png
+          else
+            python3 -c "from PIL import Image; img = Image.new('RGB', (1024, 1024), '#254e36'); img.save('assets/icon.png'); img.save('resources/icon.png')"
+            cp assets/icon.png www/assets/icon.png
           fi
           if [ -f "index.html" ]; then
             cp index.html www/index.html
