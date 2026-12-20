@@ -1,7 +1,7 @@
 {
   "name": "alshami-students-accounting-app",
   "version": "1.0.0",
-  "description": "تطبيق متابعة الطلاب والحساب",
+  "description": "تطبيق محاسبة طلاب الشامي",
   "main": "index.html",
   "scripts": {
     "build": "echo 'Static web bundle ready'"
