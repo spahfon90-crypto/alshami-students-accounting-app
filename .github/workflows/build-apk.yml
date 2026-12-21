@@ -26,7 +26,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Prepare web assets
+      - name: Prepare web assets and custom icon
         run: |
           mkdir -p www resources
           if [ -f "index.html" ]; then
@@ -37,9 +37,13 @@ jobs:
             echo "لم يتم العثور على ملف HTML الرئيسي"
             exit 1
           fi
-          if [ -f "icon.png" ]; then
+          if [ -s "icon.png" ]; then
             cp icon.png resources/icon.png
+          else
+            echo "ملف الأيقونة المخصص icon.png غير موجود أو فارغ"
+            exit 1
           fi
+          test -s resources/icon.png
 
       - name: Install dependencies
         run: npm install
